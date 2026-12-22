@@ -14,6 +14,8 @@
 #include <string.h>
 
 #include "../determinism.h"
+#define SB_WII_ROOT 1 /* checked here whether or not the library was built with it */
+#include "../root_check.h"
 
 static uint32_t read_fpscr(void) {
   double d;
@@ -35,6 +37,11 @@ int main(void) {
   u64 start = gettime();
   int rc = sb_determinism_run(1);
   u64 end = gettime();
+  u64 root = gettime();
+  unsigned long differ = root_check();
+  printf("samebits wii: square roots from the estimate: %lu differ, checked in %lu ms\n", differ,
+         (unsigned long)ticks_to_millisecs(gettime() - root));
+  if (differ) rc = 1;
   printf("samebits wii: finished with %d after %lu ms\n", rc, (unsigned long)ticks_to_millisecs(end - start));
   fflush(stdout);
   exit(0);

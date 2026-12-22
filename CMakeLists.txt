@@ -48,6 +48,12 @@ endif()
 add_library(samebits STATIC ${SB_SOURCES})
 target_include_directories(samebits PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_options(samebits PUBLIC ${SB_FP_FLAGS})
+# A faster square root for the Wii with sqrtf's exact results (src/root.h). Off until root_check has passed on a console:
+# in Dolphin it has.
+option(SB_WII_ROOT "Wii: work out square roots from the processor's estimate" OFF)
+if(SB_WII_ROOT)
+  target_compile_definitions(samebits PRIVATE SB_WII_ROOT=1)
+endif()
 if(SB_FX)
   target_compile_definitions(samebits PUBLIC SB_FX=1)
 endif()

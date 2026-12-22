@@ -5,6 +5,17 @@ existing function returns raises the major number, since code that replays recor
 on those bits, and so does removing a function. A fix that changes no result raises the patch
 number.
 
+## 1.0.1 (2026-12-22)
+
+No result changes.
+
+- `sb_sinf` and `sb_cosf` work out only the polynomial they need, which on the Wii takes about 30% less
+  time in Dolphin.
+- `SB_WII_ROOT`, off by default: the square root in `sb_asinf` and `sb_acosf` on the Wii from the
+  processor's estimate, refined to `sqrtf`'s bits (`src/root.h`). The Wii test program compares it with
+  `sqrtf` for every float in [1, 4). That passes in Dolphin and hasn't been run on a console, which is
+  why it's off.
+
 ## 1.0.0 (2026-12-22)
 
 The first release. The code comes from the geom library, version 2.1.0, where it was the `trig`,

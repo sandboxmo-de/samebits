@@ -35,8 +35,8 @@
  * if the two are out of step. */
 #define SB_VERSION_MAJOR 1
 #define SB_VERSION_MINOR 0
-#define SB_VERSION_PATCH 0
-#define SB_VERSION "1.0.0"
+#define SB_VERSION_PATCH 1
+#define SB_VERSION "1.0.1"
 /* No casts, so it works in #if as well as in C. */
 #define SB_VERSION_NUMBER (SB_VERSION_MAJOR * 65536 + SB_VERSION_MINOR * 256 + SB_VERSION_PATCH)
 

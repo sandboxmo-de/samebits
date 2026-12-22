@@ -3,7 +3,7 @@
  * Everything is computed in double from the float argument and rounded to float once. Doubles
  * are IEEE binary64 on every target this library builds for, and with -ffp-contract=off each + - * /
  * rounds the same way everywhere, so the result is bit-identical. The only library call is
- * sqrtf, which IEEE 754 requires to be correctly rounded.
+ * sqrtf, which IEEE 754 requires to be correctly rounded (root.h has another way to the same bits).
  *
  * Argument reduction for sin, cos and tan finds k and r with x = k * pi/2 + r and |r| <= pi/4.
  * Below 2^18 that's Cody and Waite's method, with pi/2 split into three doubles, the first two
@@ -18,7 +18,8 @@
  * Machin's formula in integer arithmetic. */
 #include "samebits/samebits.h"
 
-#include <math.h>
+#include "root.h"
+
 #include <stdint.h>
 #include <string.h>
 
@@ -180,15 +181,21 @@ void sb_sincosf(float x, float* out_sin, float* out_cos) {
 }
 
 float sb_sinf(float x) {
-  float s;
-  sb_sincosf(x, &s, NULL);
-  return s;
+  if (!finite_f(x)) return x - x;
+  if (x == 0.0f) return x;
+  double r;
+  int q = reduce(x, &r);
+  double v = q & 1 ? cos_poly(r) : sin_poly(r);
+  return (float)(q & 2 ? -v : v);
 }
 
 float sb_cosf(float x) {
-  float c;
-  sb_sincosf(x, NULL, &c);
-  return c;
+  if (!finite_f(x)) return x - x;
+  if (x == 0.0f) return 1.0f;
+  double r;
+  int q = reduce(x, &r) + 1;
+  double v = q & 1 ? cos_poly(r) : sin_poly(r);
+  return (float)(q & 2 ? -v : v);
 }
 
 float sb_tanf(float x) {
@@ -253,7 +260,7 @@ float sb_atan2f(float y, float x) {
  * step from sqrtf's answer takes it to about 48 good bits. */
 static double cos_from_sin(double ax) {
   double w = (1.0 - ax) * (1.0 + ax);
-  double s = (double)sqrtf((float)w);
+  double s = (double)sb__root((float)w);
   if (s > 0.0) s = 0.5 * (s + w / s);
   return s;
 }

@@ -125,6 +125,16 @@ static void special_values(void) {
 int main(int argc, char** argv) {
   int verbose = argc > 1 && strcmp(argv[1], "-v") == 0;
   special_values();
+  /* a sine or a cosine alone is the one the pair gives */
+  for (uint32_t u = 0; u < 0xffffff00u; u += 251u) {
+    float x, s, c, one;
+    memcpy(&x, &u, 4);
+    sb_sincosf(x, &s, &c);
+    one = sb_sinf(x);
+    CHECK(!memcmp(&one, &s, 4) || (one != one && s != s));
+    one = sb_cosf(x);
+    CHECK(!memcmp(&one, &c, 4) || (one != one && c != c));
+  }
 
   /* every 251st float bit pattern: about 17 million arguments, both signs, all exponents */
   const uint32_t stride = 251;
