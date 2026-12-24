@@ -310,13 +310,13 @@ patterns of the results with FNV-1a, in five sections. Inputs come from integer 
 | macOS x86_64 | Apple Clang 21 | ctest under Rosetta | all match |
 | Windows x64 | llvm-mingw Clang | ctest, every program under CrossOver | all match |
 | WebAssembly | Emscripten 6.0.13 | ctest under node | all match |
+| Linux arm64 | GCC 14.2 | ctest in a container: release, `-O0`, `-O3` with LTO, native, and without `SB_FX` or `SB_F64` | all match |
+| Wii | devkitPPC | the digest program in headless Dolphin | all match |
 
 `sb_test_ops` also compares `floor`, `ceil`, `trunc`, `round` and `fmod` with the C library's on
 1.2 million pairs.
 
-Linux and the Wii haven't been run as this library. The same code gave these digests as part of geom
-2 on Linux arm64 (GCC 14) and, in headless Dolphin, on the Wii, and the Wii build's machine code here
-is the same as geom 2.1.0's. A run on a real Wii would settle what Dolphin can't.
+The Wii row is headless Dolphin, and a run on a real Wii would settle what Dolphin can't.
 
 Scripts for the platforms that need one:
 
