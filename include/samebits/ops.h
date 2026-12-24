@@ -5,7 +5,8 @@
  * A plain float + - * / or square root is one IEEE 754 operation, and the function is that operation:
  * it compiles to the processor's instruction. The others settle what C or the hardware leaves open.
  *
- *   to_i32, to_i64            toward zero; NaN is 0, and past either end is the nearest end
+ *   to_i32, to_i64, to_u32    toward zero; NaN is 0, and past either end is the nearest end. A u32 is
+ *                             its bits in an int32_t.
  *   fmod                      exact, with a's sign, as C's fmod. fmod(a, 0) is a NaN.
  *   mod                       a - floor(a / b) * b, in those steps
  *   floor, ceil, trunc        exact; a zero keeps its sign, and ceil(-0.5) is -0
@@ -143,6 +144,11 @@ static inline int64_t sb_f64_to_i64(double x) {
   if (x >= -9223372036854775808.0 && x < 9223372036854775808.0) return (int64_t)x;
   return x > 0.0 ? INT64_MAX : x < 0.0 ? INT64_MIN : 0;
 }
+static inline int32_t sb_f64_to_u32(double x) {
+  if (x > -1.0 && x < 4294967296.0) return (int32_t)(uint32_t)x;
+  return x > 0.0 ? -1 : 0;
+}
+static inline double sb_u32_to_f64(int32_t a) { return (double)(uint32_t)a; }
 static inline double sb_i32_to_f64(int32_t a) { return (double)a; }
 static inline double sb_i64_to_f64(int64_t a) { return (double)a; }
 

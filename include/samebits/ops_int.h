@@ -13,6 +13,8 @@
  *   mulq                      the 64-bit product shifted right by the count's low 6 bits, rounding toward
  *                             minus infinity, and the low 32 bits of that
  *   min, max, clamp, sign     as they read; clamp(x, lo, hi) tests lo first
+ *   u32 div, rem, lt, le, gt, ge   an int32_t here holds a uint32_t's bits. b must not be 0 for div and
+ *                             rem. add, sub, mul, shl and == are the i32 ones; shr is sb_i32_shr.
  *
  * Everything is inline and has no state. The only branch div and rem add is on b == -1, which goes
  * away when b is a constant.
@@ -48,6 +50,13 @@ static inline int32_t sb_i32_min(int32_t a, int32_t b) { return b < a ? b : a; }
 static inline int32_t sb_i32_max(int32_t a, int32_t b) { return b > a ? b : a; }
 static inline int32_t sb_i32_clamp(int32_t x, int32_t lo, int32_t hi) { return x < lo ? lo : x > hi ? hi : x; }
 static inline int32_t sb_i32_sign(int32_t a) { return (a > 0) - (a < 0); }
+
+static inline int32_t sb_u32_div(int32_t a, int32_t b) { return (int32_t)((uint32_t)a / (uint32_t)b); }
+static inline int32_t sb_u32_rem(int32_t a, int32_t b) { return (int32_t)((uint32_t)a % (uint32_t)b); }
+static inline int32_t sb_u32_lt(int32_t a, int32_t b) { return (uint32_t)a < (uint32_t)b; }
+static inline int32_t sb_u32_le(int32_t a, int32_t b) { return (uint32_t)a <= (uint32_t)b; }
+static inline int32_t sb_u32_gt(int32_t a, int32_t b) { return (uint32_t)a > (uint32_t)b; }
+static inline int32_t sb_u32_ge(int32_t a, int32_t b) { return (uint32_t)a >= (uint32_t)b; }
 
 static inline int64_t sb_i64_add(int64_t a, int64_t b) { return (int64_t)((uint64_t)a + (uint64_t)b); }
 static inline int64_t sb_i64_sub(int64_t a, int64_t b) { return (int64_t)((uint64_t)a - (uint64_t)b); }

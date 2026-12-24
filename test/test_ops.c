@@ -62,11 +62,34 @@ static void against_libm(double x, double y) {
   SAME(sb_f64_fmod(x, y), fmod(x, y));
 }
 
+/* The unsigned functions against 64-bit arithmetic, which holds every uint32_t */
+static void unsigned_ones(void) {
+  static const uint32_t v[] = {0,          1,          2,          3,          7,           10,          0xFFFF,     0x10000,
+                               0x7FFFFFFF, 0x80000000, 0x80000001, 0xFFFFFFFE, 0xFFFFFFFFu, 4000000000u, 1234567890, 2147483655u};
+  for (int i = 0; i < 16; i++) {
+    int32_t a = (int32_t)v[i];
+    int64_t wide = (int64_t)v[i];
+    CHECK(sb_u32_to_f64(a) == (double)wide);
+    CHECK(sb_f64_to_u32((double)wide) == a && sb_f64_to_u32((double)wide + 0.75) == a);
+    for (int j = 0; j < 16; j++) {
+      int32_t b = (int32_t)v[j];
+      int64_t w = (int64_t)v[j];
+      if (w) CHECK((int64_t)(uint32_t)sb_u32_div(a, b) == wide / w && (int64_t)(uint32_t)sb_u32_rem(a, b) == wide % w);
+      CHECK(sb_u32_lt(a, b) == (wide < w) && sb_u32_le(a, b) == (wide <= w));
+      CHECK(sb_u32_gt(a, b) == (wide > w) && sb_u32_ge(a, b) == (wide >= w));
+    }
+  }
+  CHECK(sb_f64_to_u32((double)NAN) == 0 && sb_f64_to_u32(-0.0) == 0 && sb_f64_to_u32(-0.999) == 0);
+  CHECK(sb_f64_to_u32(-1.0) == 0 && sb_f64_to_u32(-(double)INFINITY) == 0);
+  CHECK(sb_f64_to_u32(4294967296.0) == -1 && sb_f64_to_u32((double)INFINITY) == -1 && sb_f64_to_u32(1e300) == -1);
+}
+
 int main(void) {
   static const double edges[] = {0.0,    0.25,  0.49999999999999994, 0.5, 0.75, 1.0, 1.5, 2.5, 3.0, 4503599627370495.5,
                                  4503599627370496.0, 4503599627370497.0, 9007199254740991.0, 1e300, 5e-324,
                                  2.2250738585072014e-308, 2.225073858507201e-308, 1.7976931348623157e308};
   integers();
+  unsigned_ones();
   conversions();
   choices();
   for (int i = 0; i < 72; i++)
