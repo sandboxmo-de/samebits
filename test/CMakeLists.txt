@@ -21,6 +21,8 @@ sb_test(sb_test_trig test_trig.c)
 sb_test(sb_test_exp test_exp.c)
 sb_test(sb_test_determinism test_determinism.c determinism.c)
 sb_test(sb_test_version test_version.c)
+# ops: the header-only operations, and its integer half in a file that has no floating point
+sb_test(sb_test_ops test_ops.c test_ops_int.c)
 # the full error sweep takes a few seconds; give slow emulated runs room
 set_tests_properties(sb_test_trig sb_test_exp sb_test_determinism PROPERTIES TIMEOUT 1200)
 

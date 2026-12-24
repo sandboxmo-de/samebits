@@ -5,6 +5,14 @@ existing function returns raises the major number, since code that replays recor
 on those bits, and so does removing a function. A fix that changes no result raises the patch
 number.
 
+## 1.1.0 (unreleased)
+
+No existing result changes.
+
+- `samebits/ops.h` and its integer half `samebits/ops_int.h`: header-only definitions of the plain
+  operations for interpreters, compilers and anything else that has to agree on them, with
+  `SB_OPS_REVISION` and a digest section, `ops`.
+
 ## 1.0.2 (2026-12-22)
 
 No result changes.

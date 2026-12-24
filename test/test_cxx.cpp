@@ -1,5 +1,6 @@
 // samebits from C++: every header compiles as C++, and the library's sources, compiled as C++ into
 // the samebits_cxx library this links against, give the same answers as the C build.
+#include "samebits/ops.h"
 #include "samebits/samebits.h"
 #if SB_FX
 #include "samebits/fx.h"
@@ -25,6 +26,11 @@ int main() {
   if (bits(s) != 0x3EF57744u || bits(c) != 0x3F60A940u || sb_sinf(0.5f) != s || sb_cosf(0.5f) != c ||
       sb_atan2f(0.0f, -1.0f) != SB_PI || sb_exp2f(-3.0f) != 0.125f || sb_version() != SB_VERSION_NUMBER) {
     std::printf("f32: %.9g (%08lx) %.9g (%08lx)\n", s, (unsigned long)bits(s), c, (unsigned long)bits(c));
+    failures++;
+  }
+  if (sb_i32_div(INT32_MIN, -1) != INT32_MIN || sb_f64_to_i32(-1e10) != INT32_MIN || sb_f64_round(-2.5) != -3.0 ||
+      sb_f64_fmod(-7.5, 2.0) != -1.5 || !sb_ops_environment_ok()) {
+    std::printf("ops\n");
     failures++;
   }
 #if SB_FX

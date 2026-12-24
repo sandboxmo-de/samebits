@@ -1,6 +1,7 @@
 /* samebits/samebits.h: single-precision math functions that give the same bits on every platform,
  * and the library's version. The 16.16 fixed-point functions are in samebits/fx.h and the
- * double-precision ones in samebits/f64.h; this header includes neither.
+ * double-precision ones in samebits/f64.h, and samebits/ops.h defines the plain operations; this
+ * header includes none of them.
  *
  * Building. The results are the same on every platform only when the sources are compiled
  * without floating-point contraction, so that a * b + c is a multiply and an add, each rounded:
@@ -34,9 +35,9 @@
  * sb_version() returns the number the library was compiled with, which differs from the header's
  * if the two are out of step. */
 #define SB_VERSION_MAJOR 1
-#define SB_VERSION_MINOR 0
-#define SB_VERSION_PATCH 2
-#define SB_VERSION "1.0.2"
+#define SB_VERSION_MINOR 1
+#define SB_VERSION_PATCH 0
+#define SB_VERSION "1.1.0"
 /* No casts, so it works in #if as well as in C. */
 #define SB_VERSION_NUMBER (SB_VERSION_MAJOR * 65536 + SB_VERSION_MINOR * 256 + SB_VERSION_PATCH)
 
@@ -44,8 +45,8 @@
  * something different for any input, fixes included, and stays put for changes that keep every
  * result and for new functions. Two programs with the same revision get the same results, so
  * networked peers can compare it and replays can record it. The one exception is the sign and
- * payload of a NaN, which the hardware picks. The other two headers have their own,
- * SB_FX_REVISION and SB_F64_REVISION. A plain integer, usable in #if. */
+ * payload of a NaN, which the hardware picks. The other headers have their own,
+ * SB_FX_REVISION, SB_F64_REVISION and SB_OPS_REVISION. A plain integer, usable in #if. */
 #define SB_F32_REVISION 1
 
 #ifdef __cplusplus

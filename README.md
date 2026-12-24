@@ -258,6 +258,20 @@ first step decides, and 34 (59 chained) when it doesn't.
 from mpmath, the largest errors found among them, then the special values, the exact cases and the
 symmetries. The digest test has a section for the module.
 
+## The operations
+
+`samebits/ops.h` defines what an interpreter's or compiler's arithmetic gives, one inline function an
+operation, so that an interpreter, a code generator's fallbacks and constant folding share them. A plain
+float add is the processor's add and compiles to that instruction. The rest settle what C or the hardware
+leaves open: integer overflow, long shifts, the lowest value divided by -1, out-of-range conversions,
+remainders, rounding, and min and max with NaNs. The headers list every rule.
+
+- `samebits/ops_int.h` is the integer half. It has no floating point and includes nothing else.
+- Both are only headers. `ops.h` calls `sqrt` and `fabs`; the rest of `floor`, `fmod` and so on is its own.
+- Integer division by zero is the caller's to catch.
+- `sb_ops_environment_ok()` tells whether a thread rounds to nearest and keeps denormals, and whether the
+  build fuses a multiply and an add.
+
 ## Revisions
 
 Programs that have to agree on every result, such as peers in a networked game, can compare these
@@ -268,6 +282,7 @@ when they connect, and a replay can record them:
 | `SB_F32_REVISION` | 1 | `samebits/samebits.h` | the float functions | `test/revisions.h` |
 | `SB_FX_REVISION` | 1 | `samebits/fx.h` | the fx module | `test/revisions.h` |
 | `SB_F64_REVISION` | 2 | `samebits/f64.h` | the f64 module | `test/f64/f64_revisions.h` |
+| `SB_OPS_REVISION` | 1 | `samebits/ops_int.h` | the operations | `test/revisions.h` |
 
 Each goes up by one when any of its functions gives a different result for any input, even when
 the change is a fix, and stays put otherwise, new functions included. The digest test fails when
@@ -279,12 +294,13 @@ the hardware picks them.
 ## Tests
 
 `test/determinism.c` runs every function over a large fixed set of inputs and hashes the bit
-patterns of the results with FNV-1a, in four sections. Inputs come from integer arithmetic only.
+patterns of the results with FNV-1a, in five sections. Inputs come from integer arithmetic only.
 
 | Section | Inputs | Digest |
 | --- | --- | --- |
 | trig | 2^20 bit patterns spread over all floats, 2^19 evenly spaced arguments | `8b338f1869fd6134` |
 | exp2 | 2^20 bit patterns, every 1/4096 in [-152, 130), every 1/65536 in [-10, 10) | `b9948aed26483238` |
+| ops | all pairs of 48 awkward values, 2^18 other pairs | `93d21d57a9be5b88` |
 | fx | every angle in a turn, every exp2 input in [-18, 16), 2^16 other int32 values | `8a72371365641b2e` |
 | f64 | all pairs of 24 special values, about 460,000 others | `999ef51538d5f74d` |
 
@@ -294,6 +310,9 @@ patterns of the results with FNV-1a, in four sections. Inputs come from integer 
 | macOS x86_64 | Apple Clang 21 | ctest under Rosetta | all match |
 | Windows x64 | llvm-mingw Clang | ctest, every program under CrossOver | all match |
 | WebAssembly | Emscripten 6.0.13 | ctest under node | all match |
+
+`sb_test_ops` also compares `floor`, `ceil`, `trunc`, `round` and `fmod` with the C library's on
+1.2 million pairs.
 
 Linux and the Wii haven't been run as this library. The same code gave these digests as part of geom
 2 on Linux arm64 (GCC 14) and, in headless Dolphin, on the Wii, and the Wii build's machine code here
